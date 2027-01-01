@@ -21,13 +21,8 @@ def pct(value):
     return f"{value:,.2f}%"
 
 
-def holding_form(key, defaults=None):
+def holding_form(key, category, defaults=None):
     d = defaults or {}
-    category = st.selectbox(
-        "Category", CATEGORIES,
-        index=CATEGORIES.index(d.get("category", "Stocks")),
-        key=f"{key}_category",
-    )
     name = st.text_input("Holding name / symbol", d.get("name", ""), key=f"{key}_name")
     c1, c2 = st.columns(2)
     invested = c1.number_input(
@@ -131,8 +126,11 @@ if page == "Dashboard":
 
 elif page == "Add Holding":
     st.title("Add Holding")
+    category = st.selectbox(
+        "Category", CATEGORIES, index=0, key="add_category_v3",
+    )
     with st.form("add_holding", clear_on_submit=True):
-        data = holding_form("add")
+        data = holding_form("add", category)
         submitted = st.form_submit_button("Add holding", type="primary")
     if submitted:
         if not data["name"]:
@@ -153,8 +151,13 @@ elif page == "Edit / Delete":
     selected = st.selectbox("Choose holding", list(options))
     holding_id = options[selected]
     defaults = next(row for row in rows if row["id"] == holding_id)
+    category = st.selectbox(
+        "Category", CATEGORIES,
+        index=CATEGORIES.index(defaults.get("category", "Stocks")),
+        key=f"edit_category_{holding_id}_v3",
+    )
     with st.form("edit_holding"):
-        data = holding_form("edit", defaults)
+        data = holding_form("edit", category, defaults)
         updated = st.form_submit_button("Save changes", type="primary")
     if updated:
         if not data["name"]:
